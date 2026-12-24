@@ -262,7 +262,7 @@ export const PRODUCTS: Product[] = [
     description:
       'A simple kitchen essential with adjustable browning, a removable crumb tray and a compact footprint.',
     image:
-      'https://images.unsplash.com/photo-1585442242875-2d715094d47b?w=600&q=80&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=600&q=80&auto=format&fit=crop',
   },
 ];
 
