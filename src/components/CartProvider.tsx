@@ -8,7 +8,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import { PRODUCTS, Product } from '@/data/products';
+import { PRODUCTS as STATIC_PRODUCTS, Product } from '@/data/products';
 
 const CART_STORAGE_KEY = 'sokohub-cart-v1';
 
@@ -48,8 +48,7 @@ function parseStoredCart(raw: string | null): CartLine[] {
         line !== null &&
         typeof line.id === 'number' &&
         Number.isInteger(line.quantity) &&
-        line.quantity > 0 &&
-        PRODUCTS.some((p) => p.id === line.id)
+        line.quantity > 0
     );
   } catch {
     return [];
@@ -57,9 +56,28 @@ function parseStoredCart(raw: string | null): CartLine[] {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [catalog, setCatalog] = useState<Product[]>(STATIC_PRODUCTS);
   const [lines, setLines] = useState<CartLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  // Sync live catalog from DB so admin-created products work in CartDrawer
+  useEffect(() => {
+    let active = true;
+    fetch('/api/products')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.products) && data.products.length > 0) {
+          setCatalog(data.products);
+        }
+      })
+      .catch(() => {
+        // Keep static catalog fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Hydrate cart from localStorage on client mount
   useEffect(() => {
@@ -79,7 +97,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(lines));
     } catch {
-      // Ignore storage quota / private browsing errors
+      // Ignore storage errors
     }
   }, [lines, hydrated]);
 
@@ -144,11 +162,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const items = useMemo<HydratedCartLine[]>(() => {
     return lines
       .map((line) => {
-        const product = PRODUCTS.find((p) => p.id === line.id);
+        const product = catalog.find((p) => p.id === line.id);
         return product ? { product, quantity: line.quantity } : null;
       })
       .filter((entry): entry is HydratedCartLine => entry !== null);
-  }, [lines]);
+  }, [lines, catalog]);
 
   const itemCount = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),

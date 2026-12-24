@@ -8,10 +8,13 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import { CATEGORIES, Category, PRODUCTS } from '@/data/products';
+import { CATEGORIES, Category } from '@/data/products';
+import { getAllProducts } from '@/lib/products-service';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { FlashSales } from '@/components/FlashSales';
 import { ProductCard } from '@/components/ProductCard';
+
+export const dynamic = 'force-dynamic';
 
 const CATEGORY_ICON_MAP: Record<Category, React.ComponentType<{ className?: string }>> = {
   'All products': LayoutGrid,
@@ -27,8 +30,9 @@ function categoryHref(category: Category): string {
   return `/shop?category=${encodeURIComponent(category)}`;
 }
 
-export default function HomePage() {
-  const popularProducts = PRODUCTS.slice(0, 10);
+export default async function HomePage() {
+  const allProducts = await getAllProducts();
+  const popularProducts = allProducts.slice(0, 10);
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 pt-4 pb-16 sm:px-6 sm:pt-5">
@@ -83,7 +87,7 @@ export default function HomePage() {
       </nav>
 
       {/* Flash Sales section */}
-      <FlashSales />
+      <FlashSales products={allProducts} />
 
       {/* Featured / Popular products grid */}
       <section
@@ -107,7 +111,7 @@ export default function HomePage() {
             href="/shop"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#bc5d00] transition hover:text-[#f68b1e] sm:text-sm"
           >
-            View all {PRODUCTS.length} items
+            View all {allProducts.length} items
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

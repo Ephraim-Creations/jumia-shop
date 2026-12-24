@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, Category, PRODUCTS } from '@/data/products';
+import { CATEGORIES, Category, PRODUCTS, Product } from '@/data/products';
 import { ProductCard } from './ProductCard';
 
 type SortOption = 'featured' | 'price-low' | 'price-high' | 'rating';
 
-export function ShopCatalog() {
+export function ShopCatalog({ products = PRODUCTS }: { products?: Product[] }) {
   const searchParams = useSearchParams();
   const initialCategoryParam = searchParams.get('category');
   const initialQueryParam = searchParams.get('q') ?? '';
@@ -38,7 +38,7 @@ export function ShopCatalog() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matches = PRODUCTS.filter((product) => {
+    const matches = products.filter((product) => {
       const matchesCategory =
         activeCategory === 'All products' || product.category === activeCategory;
       const matchesQuery =
@@ -59,7 +59,7 @@ export function ShopCatalog() {
       return [...matches].sort((a, b) => b.rating - a.rating);
     }
     return matches;
-  }, [activeCategory, searchQuery, sortBy]);
+  }, [products, activeCategory, searchQuery, sortBy]);
 
   const hasActiveFilters =
     activeCategory !== 'All products' ||
@@ -85,7 +85,7 @@ export function ShopCatalog() {
               Shop SokoHub
             </h1>
             <p className="mt-1 text-xs text-[#75757a] sm:text-sm">
-              Browse all {PRODUCTS.length} everyday deals with transparent KSh
+              Browse all {products.length} everyday deals with transparent KSh
               pricing.
             </p>
           </div>

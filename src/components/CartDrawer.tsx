@@ -1,10 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import {
+  CreditCard,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { formatPrice } from '@/data/products';
 import { buildWhatsAppOrderUrl } from '@/lib/whatsapp';
+import { useSession } from '@/lib/auth-client';
 import { useCart } from './CartProvider';
 import { SafeImage } from './SafeImage';
 
@@ -17,15 +26,38 @@ export function CartDrawer() {
     closeCart,
     updateQuantity,
     removeItem,
+    clearCart,
   } = useCart();
+  const { data: session } = useSession();
 
   const [customerName, setCustomerName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [deliveryLocation, setDeliveryLocation] = useState('');
   const [deliveryNote, setDeliveryNote] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState<'whatsapp' | 'paystack' | null>(
+    null
+  );
 
-  const handleCheckout = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // Pre-fill from logged-in user session
+  useEffect(() => {
+    if (session?.user) {
+      if (!customerName && session.user.name) {
+        setCustomerName(session.user.name);
+      }
+      if (!customerEmail && session.user.email) {
+        setCustomerEmail(session.user.email);
+      }
+      const defaultLoc = (session.user as { defaultLocation?: string })
+        .defaultLocation;
+      if (!deliveryLocation && defaultLoc) {
+        setDeliveryLocation(defaultLoc);
+      }
+    }
+  }, [session, customerName, customerEmail, deliveryLocation]);
+
+  const submitOrder = async (method: 'whatsapp' | 'paystack') => {
+    setError('');
     if (items.length === 0) {
       setError('Your cart is empty.');
       return;
@@ -34,14 +66,75 @@ export function CartDrawer() {
       setError('Please enter your full name and delivery location to continue.');
       return;
     }
+    if (method === 'paystack' && !customerEmail.trim()) {
+      setError('Please enter your email address for M-Pesa / Card receipt.');
+      return;
+    }
 
-    setError('');
-    const url = buildWhatsAppOrderUrl(items, {
-      name: customerName.trim(),
-      location: deliveryLocation.trim(),
-      note: deliveryNote.trim(),
-    });
-    window.open(url, '_blank', 'noopener,noreferrer');
+    setSubmitting(method);
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerEmail: customerEmail.trim(),
+          deliveryLocation: deliveryLocation.trim(),
+          deliveryNote: deliveryNote.trim(),
+          paymentMethod: method,
+          items: items.map((i) => ({
+            productId: i.product.id,
+            quantity: i.quantity,
+          })),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Could not process your order.');
+        setSubmitting(null);
+        return;
+      }
+
+      if (method === 'paystack' && data.authorizationUrl) {
+        clearCart();
+        window.location.href = data.authorizationUrl;
+        return;
+      }
+
+      // WhatsApp checkout — open pre-filled WhatsApp message with Order Number
+      const noteWithOrder = [
+        data.orderNumber ? `Order Ref: ${data.orderNumber}` : '',
+        deliveryNote.trim(),
+      ]
+        .filter(Boolean)
+        .join(' | ');
+
+      const url = buildWhatsAppOrderUrl(items, {
+        name: customerName.trim(),
+        location: deliveryLocation.trim(),
+        note: noteWithOrder,
+      });
+
+      clearCart();
+      window.open(url, '_blank', 'noopener,noreferrer');
+      closeCart();
+    } catch {
+      // Fallback: if API fails on WhatsApp, still allow direct WhatsApp order
+      if (method === 'whatsapp') {
+        const url = buildWhatsAppOrderUrl(items, {
+          name: customerName.trim(),
+          location: deliveryLocation.trim(),
+          note: deliveryNote.trim(),
+        });
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        setError('Unable to reach checkout server. Please try again.');
+      }
+    } finally {
+      setSubmitting(null);
+    }
   };
 
   return (
@@ -190,7 +283,7 @@ export function CartDrawer() {
                 ))}
               </div>
 
-              {/* WhatsApp Checkout Area */}
+              {/* Dual Checkout Area */}
               <div className="mt-auto border-t border-[#e6e6e8] bg-[#fafafa] px-5 py-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium text-[#515156]">Subtotal</span>
@@ -199,10 +292,17 @@ export function CartDrawer() {
                   </strong>
                 </div>
                 <p className="mt-1 mb-3 text-[11px] text-[#88888d]">
-                  Delivery costs, if any, will be confirmed on WhatsApp.
+                  Orders are saved to your account &amp; emailed automatically.
                 </p>
 
-                <form onSubmit={handleCheckout} noValidate className="space-y-2.5">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submitOrder('whatsapp');
+                  }}
+                  noValidate
+                  className="space-y-2.5"
+                >
                   <div>
                     <label
                       htmlFor="checkout-name"
@@ -218,7 +318,28 @@ export function CartDrawer() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Your full name"
-                      className="w-full rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e] focus:ring-2 focus:ring-[#f68b1e]/15"
+                      className="w-full rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="checkout-email"
+                      className="mb-1 block text-[11px] font-bold text-[#313133]"
+                    >
+                      Email for receipt{' '}
+                      <span className="font-normal text-[#88888d]">
+                        (required for M-Pesa / Card)
+                      </span>
+                    </label>
+                    <input
+                      id="checkout-email"
+                      type="email"
+                      autoComplete="email"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e]"
                     />
                   </div>
 
@@ -238,7 +359,7 @@ export function CartDrawer() {
                       value={deliveryLocation}
                       onChange={(e) => setDeliveryLocation(e.target.value)}
                       placeholder="e.g. Nairobi CBD, Thika, Embu"
-                      className="w-full rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e] focus:ring-2 focus:ring-[#f68b1e]/15"
+                      className="w-full rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e]"
                     />
                   </div>
 
@@ -258,7 +379,7 @@ export function CartDrawer() {
                       value={deliveryNote}
                       onChange={(e) => setDeliveryNote(e.target.value)}
                       placeholder="Landmark or any helpful details"
-                      className="w-full resize-none rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e] focus:ring-2 focus:ring-[#f68b1e]/15"
+                      className="w-full resize-none rounded-[4px] border border-[#dddddd] bg-white px-3 py-2 text-xs text-[#313133] outline-none transition focus:border-[#f68b1e]"
                     />
                   </div>
 
@@ -268,13 +389,30 @@ export function CartDrawer() {
                     </p>
                   )}
 
-                  <button
-                    type="submit"
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#25d366] text-xs font-bold text-[#14341e] transition hover:brightness-95 active:scale-[0.99]"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    Checkout via WhatsApp
-                  </button>
+                  <div className="space-y-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={submitting !== null}
+                      onClick={() => submitOrder('paystack')}
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#f68b1e] text-xs font-bold text-white transition hover:bg-[#e07b15] disabled:opacity-60"
+                    >
+                      <CreditCard className="h-4 w-4" aria-hidden="true" />
+                      {submitting === 'paystack'
+                        ? 'Starting M-Pesa / Card...'
+                        : 'Pay with M-Pesa / Card (Paystack)'}
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={submitting !== null}
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#25d366] text-xs font-bold text-[#14341e] transition hover:brightness-95 disabled:opacity-60"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      {submitting === 'whatsapp'
+                        ? 'Saving order...'
+                        : 'Checkout via WhatsApp'}
+                    </button>
+                  </div>
                 </form>
               </div>
             </>

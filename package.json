@@ -1,25 +1,36 @@
 {
   "name": "sokohub",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:push": "dotenv -e .env.local -- drizzle-kit push",
+    "db:seed": "dotenv -e .env.local -- tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "better-auth": "^1.2.5",
+    "drizzle-orm": "^0.45.2",
     "lucide-react": "^0.469.0",
     "next": "^15.1.7",
+    "nodemailer": "^6.10.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "resend": "^4.1.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.6",
     "@types/node": "^22.13.4",
+    "@types/nodemailer": "^6.4.17",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.4",
+    "dotenv-cli": "^8.0.0",
+    "drizzle-kit": "^0.31.4",
     "tailwindcss": "^4.0.6",
+    "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   }
 }

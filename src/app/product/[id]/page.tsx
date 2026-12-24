@@ -8,30 +8,26 @@ import {
   Truck,
   Undo2,
 } from 'lucide-react';
+import { formatPrice, getReviewCount } from '@/data/products';
 import {
-  PRODUCTS,
-  formatPrice,
-  getProductById,
-  getRelatedProducts,
-  getReviewCount,
-} from '@/data/products';
+  getProductByIdLive,
+  getRelatedProductsLive,
+} from '@/lib/products-service';
 import { SafeImage } from '@/components/SafeImage';
 import { ProductDetailActions } from '@/components/ProductDetailActions';
 import { ProductCard } from '@/components/ProductCard';
 
+export const dynamic = 'force-dynamic';
+
 interface ProductPageProps {
   params: Promise<{ id: string }>;
-}
-
-export async function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ id: String(product.id) }));
 }
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(Number(id));
+  const product = await getProductByIdLive(Number(id));
   if (!product) {
     return { title: 'Product Not Found' };
   }
@@ -43,14 +39,14 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = getProductById(Number(id));
+  const product = await getProductByIdLive(Number(id));
 
   if (!product) {
     notFound();
   }
 
   const savings = Math.max(0, product.oldPrice - product.price);
-  const relatedProducts = getRelatedProducts(product, 4);
+  const relatedProducts = await getRelatedProductsLive(product, 4);
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 py-5 pb-16 sm:px-6">

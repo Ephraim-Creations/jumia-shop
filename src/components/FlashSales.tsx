@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Zap } from 'lucide-react';
-import { FLASH_DEAL_STOCK, PRODUCTS, formatPrice } from '@/data/products';
+import { FLASH_DEAL_STOCK, PRODUCTS, Product, formatPrice } from '@/data/products';
 import { SafeImage } from './SafeImage';
 
 const INITIAL_SECONDS = 4 * 60 * 60 + 27 * 60 + 18;
@@ -17,7 +17,7 @@ function formatTime(totalSeconds: number): string {
     .join(':');
 }
 
-export function FlashSales() {
+export function FlashSales({ products = PRODUCTS }: { products?: Product[] }) {
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_SECONDS);
 
   useEffect(() => {
@@ -27,7 +27,12 @@ export function FlashSales() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const deals = PRODUCTS.filter((p) => p.oldPrice > p.price).slice(0, 8);
+  const flashFlagged = products.filter((p) => p.isFlashSale);
+  const deals = (
+    flashFlagged.length > 0
+      ? flashFlagged
+      : products.filter((p) => p.oldPrice > p.price)
+  ).slice(0, 8);
 
   return (
     <section

@@ -16,6 +16,8 @@ export interface Product {
   rating: number;
   description: string;
   image: string;
+  stock?: number;
+  isFlashSale?: boolean;
 }
 
 export interface PromotionSlide {
