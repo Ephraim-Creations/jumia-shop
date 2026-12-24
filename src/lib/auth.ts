@@ -20,6 +20,12 @@ function createAuth() {
     }),
     secret: process.env.BETTER_AUTH_SECRET || 'dev-fallback-secret-change-in-prod',
     baseURL: process.env.BETTER_AUTH_URL || undefined,
+    trustedOrigins: [
+      'https://jumia-shop-tau.vercel.app',
+      'https://*.vercel.app',
+      'http://localhost:3000',
+      'http://localhost:8080',
+    ],
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
