@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, Search, Shield, ShoppingBag, User, X } from 'lucide-react';
 import { useSession } from '@/lib/auth-client';
+import { BrandLogo } from './BrandLogo';
 import { useCart } from './CartProvider';
 
 const NAV_LINKS = [
@@ -50,17 +51,8 @@ export function Navbar() {
         </button>
 
         {/* Brand */}
-        <Link
-          href="/"
-          className="inline-flex shrink-0 items-center gap-2 font-display text-[19px] font-extrabold tracking-tight text-[#313133] sm:text-[21px]"
-          aria-label="SokoHub home"
-        >
-          <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[#f68b1e] text-[18px] font-extrabold text-white sm:h-[34px] sm:w-[34px] sm:text-[20px]">
-            S
-          </span>
-          <span className="hidden xs:inline sm:inline">
-            Soko<span className="text-[#f68b1e]">Hub</span>
-          </span>
+        <Link href="/" aria-label="SokoHub home" className="shrink-0">
+          <BrandLogo compactMobile />
         </Link>
 
         {/* Search form */}

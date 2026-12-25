@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SUPPORT_EMAIL, WHATSAPP_DISPLAY } from '@/data/products';
 import { buildWhatsAppInquiryUrl } from '@/lib/whatsapp';
+import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -10,16 +11,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
         {/* Brand column */}
         <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 font-display text-[21px] font-extrabold text-white"
-          >
-            <span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-[#f68b1e] text-[20px] text-white">
-              S
-            </span>
-            <span>
-              Soko<span className="text-[#f68b1e]">Hub</span>
-            </span>
+          <Link href="/" aria-label="SokoHub home">
+            <BrandLogo inverted />
           </Link>
           <p className="mt-3 max-w-xs text-sm text-[#aaaaaa]">
             Everyday finds, made easy. Curated electronics, fashion, home
