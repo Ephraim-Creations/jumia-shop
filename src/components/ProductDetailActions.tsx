@@ -60,7 +60,7 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[4px] bg-[#f68b1e] px-6 text-sm font-bold text-white transition hover:bg-[#e07b15] active:scale-[0.99]"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[5px] bg-[#2638b8] px-6 text-sm font-bold text-white transition hover:bg-[#1d2c96] active:scale-[0.99]"
         >
           {added ? (
             <>

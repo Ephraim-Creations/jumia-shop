@@ -394,7 +394,7 @@ export function CartDrawer() {
                       type="button"
                       disabled={submitting !== null}
                       onClick={() => submitOrder('paystack')}
-                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#f68b1e] text-xs font-bold text-white transition hover:bg-[#e07b15] disabled:opacity-60"
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[#2638b8] text-xs font-bold text-white transition hover:bg-[#1d2c96] disabled:opacity-60"
                     >
                       <CreditCard className="h-4 w-4" aria-hidden="true" />
                       {submitting === 'paystack'

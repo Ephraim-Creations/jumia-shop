@@ -104,6 +104,7 @@ export default async function DashboardPage() {
         createdAt: o.createdAt.toISOString(),
         items: (itemsMap.get(o.id) ?? []).map((i) => ({
           id: i.id,
+          productId: i.productId,
           productName: i.productName,
           quantity: i.quantity,
           unitPrice: i.unitPrice,

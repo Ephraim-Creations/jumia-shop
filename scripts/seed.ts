@@ -3,15 +3,25 @@ import { getDb } from '../src/db';
 import { products, user } from '../src/db/schema';
 import { PRODUCTS } from '../src/data/products';
 
+/**
+ * 100% ADDITIVE / NON-DESTRUCTIVE SEED SCRIPT
+ * - Never deletes or overwrites products you edited or added via the Admin Dashboard.
+ * - Only inserts starter catalog items whose name does not already exist in Neon Postgres.
+ */
 async function seed() {
   const db = getDb();
 
-  console.log('Seeding SokoHub products into Neon Postgres...');
-  const existing = await db.select().from(products);
+  console.log('Checking SokoHub catalog in Neon Postgres (non-destructive)...');
+  const existing = await db.select({ name: products.name }).from(products);
+  const existingNames = new Set(existing.map((p) => p.name.trim().toLowerCase()));
 
-  if (existing.length === 0) {
+  const toInsert = PRODUCTS.filter(
+    (p) => !existingNames.has(p.name.trim().toLowerCase())
+  );
+
+  if (toInsert.length > 0) {
     await db.insert(products).values(
-      PRODUCTS.map((p, idx) => ({
+      toInsert.map((p) => ({
         name: p.name,
         category: p.category,
         price: p.price,
@@ -20,13 +30,17 @@ async function seed() {
         rating: p.rating,
         description: p.description,
         image: p.image,
-        stock: 25,
-        isFlashSale: idx < 8,
+        stock: p.stock ?? 25,
+        isFlashSale: Boolean(p.isFlashSale),
       }))
     );
-    console.log(`Inserted ${PRODUCTS.length} SokoHub products.`);
+    console.log(
+      `Added ${toInsert.length} new starter products (${existing.length} existing products preserved untouched).`
+    );
   } else {
-    console.log(`Products table already has ${existing.length} items — skipping product seed.`);
+    console.log(
+      `All starter products already exist (${existing.length} total in DB) — nothing overwritten.`
+    );
   }
 
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -37,20 +51,16 @@ async function seed() {
       .where(eq(user.email, adminEmail))
       .limit(1);
 
-    if (existingAdmin) {
+    if (existingAdmin && existingAdmin.role !== 'admin') {
       await db
         .update(user)
-        .set({ role: 'admin', emailVerified: true })
+        .set({ role: 'admin' })
         .where(eq(user.id, existingAdmin.id));
       console.log(`Promoted ${adminEmail} to admin role.`);
-    } else {
-      console.log(
-        `Note: Register with ${adminEmail} on /register, then re-run \`npm run db:seed\` (or it will auto-promote on signup) to grant admin access.`
-      );
     }
   }
 
-  console.log('Seed complete!');
+  console.log('Non-destructive seed complete!');
 }
 
 seed()

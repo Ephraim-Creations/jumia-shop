@@ -3,13 +3,16 @@
 @theme inline {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --color-brand: #f68b1e;
-  --color-brand-dark: #e07b15;
-  --color-brand-soft: #fff4e8;
-  --color-ink: #313133;
-  --color-muted: #75757a;
+  --color-brand: #2638b8;
+  --color-brand-dark: #1d2c96;
+  --color-brand-soft: #eef2ff;
+  --color-accent: #00a896;
+  --color-accent-dark: #008a7b;
+  --color-accent-soft: #e6f7f5;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
   --color-surface: #ffffff;
-  --color-canvas: #f1f1f2;
+  --color-canvas: #f4f6fb;
   --color-whatsapp: #25d366;
 }
 
@@ -20,8 +23,8 @@
   }
 
   body {
-    background-color: #f1f1f2;
-    color: #313133;
+    background-color: #f4f6fb;
+    color: #0f172a;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -32,7 +35,6 @@
   }
 }
 
-/* Subtle horizontal scrollbar for flash sales track */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

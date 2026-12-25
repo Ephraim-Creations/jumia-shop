@@ -130,7 +130,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-[#f68b1e] text-sm font-bold text-white transition hover:bg-[#e07b15] disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[#2638b8] text-sm font-bold text-white transition hover:bg-[#1d2c96] disabled:opacity-60"
           >
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             {loading ? 'Creating account...' : 'Create Account'}

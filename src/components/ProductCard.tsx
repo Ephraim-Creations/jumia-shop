@@ -24,10 +24,10 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[4px] border border-[#ececee] bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_18px_rgba(36,36,39,0.1)]">
+    <article className="group flex flex-col overflow-hidden rounded-[6px] border border-[#e2e8f0] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#2638b8]/30 hover:shadow-[0_8px_20px_rgba(38,56,184,0.09)]">
       <Link
         href={`/product/${product.id}`}
-        className="relative block h-[155px] overflow-hidden bg-[#f7f7f7] sm:h-[180px]"
+        className="relative block h-[155px] overflow-hidden bg-[#f1f5f9] sm:h-[180px]"
       >
         <SafeImage
           src={product.image}
@@ -36,42 +36,49 @@ export function ProductCard({ product }: ProductCardProps) {
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           className="object-cover transition duration-300 group-hover:scale-[1.04]"
         />
-        <span className="absolute top-2.5 left-2.5 rounded-[2px] bg-[#fff0df] px-1.5 py-0.5 text-[10px] font-bold text-[#bc5d00]">
-          {product.discountBadge}
-        </span>
+        {product.discountBadge && (
+          <span className="absolute top-2.5 left-2.5 rounded-[3px] bg-[#00a896] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            {product.discountBadge}
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-2.5 sm:p-3">
+        <span className="mb-1 text-[10px] font-semibold text-[#64748b]">
+          {product.category}
+        </span>
         <Link
           href={`/product/${product.id}`}
-          className="line-clamp-2 min-h-[36px] text-xs leading-[1.45] font-medium text-[#313133] transition hover:text-[#f68b1e] sm:min-h-[40px] sm:text-[13px]"
+          className="line-clamp-2 min-h-[34px] text-xs leading-[1.45] font-semibold text-[#0f172a] transition hover:text-[#2638b8] sm:min-h-[38px] sm:text-[13px]"
         >
           {product.name}
         </Link>
 
-        <div className="mt-1.5 font-display text-[14px] font-bold text-[#313133] sm:text-[15px]">
+        <div className="mt-1.5 font-display text-[14px] font-extrabold text-[#0f172a] sm:text-[15px]">
           {formatPrice(product.price)}
         </div>
-        <div className="text-[11px] text-[#99999d] line-through">
-          {formatPrice(product.oldPrice)}
-        </div>
+        {product.oldPrice > product.price && (
+          <div className="text-[11px] text-[#94a3b8] line-through">
+            {formatPrice(product.oldPrice)}
+          </div>
+        )}
 
         <div
-          className="mt-1.5 flex items-center gap-1 text-[11px] text-[#da851b]"
+          className="mt-1.5 flex items-center gap-1 text-[11px] text-[#008a7b]"
           aria-label={`Rated ${product.rating} out of 5`}
         >
           <Star className="h-3 w-3 fill-current" aria-hidden="true" />
           <span className="font-semibold">{product.rating.toFixed(1)}</span>
-          <span className="text-[#75757a]">({getReviewCount(product.rating)})</span>
+          <span className="text-[#64748b]">({getReviewCount(product.rating)})</span>
         </div>
 
         <button
           type="button"
           onClick={handleAdd}
-          className={`mt-auto flex h-8 w-full items-center justify-center gap-1.5 rounded-[3px] border text-[10px] font-bold tracking-[0.5px] uppercase transition sm:mt-3 sm:h-[34px] ${
+          className={`mt-auto flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border text-[10px] font-bold tracking-[0.5px] uppercase transition sm:mt-3 sm:h-[34px] ${
             justAdded
-              ? 'border-[#cce9d0] bg-[#edf8ef] text-[#27703a]'
-              : 'border-[#f1a24d] bg-white text-[#c26911] group-hover:border-[#f68b1e] group-hover:bg-[#f68b1e] group-hover:text-white'
+              ? 'border-[#00a896] bg-[#e6f7f5] text-[#007a6d]'
+              : 'border-[#c7d2fe] bg-[#eef2ff] text-[#2638b8] group-hover:border-[#2638b8] group-hover:bg-[#2638b8] group-hover:text-white'
           }`}
         >
           {justAdded ? (

@@ -59,13 +59,13 @@ export function Navbar() {
         <form
           onSubmit={handleSearch}
           role="search"
-          className="flex h-10 flex-1 items-center overflow-hidden rounded-[5px] border border-[#dedee1] bg-[#fafafa] transition focus-within:border-[#f68b1e] focus-within:bg-white sm:h-11 sm:max-w-[460px]"
+          className="flex h-10 flex-1 items-center overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-[#f8fafc] transition focus-within:border-[#2638b8] focus-within:bg-white sm:h-11 sm:max-w-[460px]"
         >
           <label htmlFor="navbar-search" className="sr-only">
             Search products
           </label>
           <Search
-            className="ml-3 h-4 w-4 shrink-0 text-[#7a7a7d]"
+            className="ml-3 h-4 w-4 shrink-0 text-[#64748b]"
             aria-hidden="true"
           />
           <input
@@ -73,13 +73,13 @@ export function Navbar() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products, brands and categories"
+            placeholder="Search TVs, fridges, bicycles, utensils, phones..."
             autoComplete="off"
-            className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[13px] text-[#313133] outline-none placeholder:text-[#8b8b90] sm:text-sm"
+            className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[13px] text-[#0f172a] outline-none placeholder:text-[#94a3b8] sm:text-sm"
           />
           <button
             type="submit"
-            className="h-full shrink-0 bg-[#f68b1e] px-3.5 text-xs font-bold text-white transition hover:bg-[#e07b15] sm:px-5 sm:text-sm"
+            className="h-full shrink-0 bg-[#2638b8] px-3.5 text-xs font-bold text-white transition hover:bg-[#1d2c96] sm:px-5 sm:text-sm"
           >
             Search
           </button>
@@ -101,8 +101,8 @@ export function Navbar() {
                 href={link.href}
                 className={`rounded-md px-3 py-2 text-sm font-semibold transition ${
                   isActive
-                    ? 'bg-[#fff4e8] text-[#bc5d00]'
-                    : 'text-[#4c4c50] hover:bg-[#f5f5f6] hover:text-[#313133]'
+                    ? 'bg-[#eef2ff] text-[#2638b8]'
+                    : 'text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a]'
                 }`}
               >
                 {link.label}
@@ -118,9 +118,9 @@ export function Navbar() {
               {isAdmin && (
                 <Link
                   href="/admin"
-                  className="hidden items-center gap-1.5 rounded-md bg-[#282522] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#3e3a36] sm:inline-flex"
+                  className="hidden items-center gap-1.5 rounded-md bg-[#0f172a] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#1e293b] sm:inline-flex"
                 >
-                  <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Shield className="h-3.5 w-3.5 text-[#2dd4bf]" aria-hidden="true" />
                   Admin
                 </Link>
               )}
@@ -128,8 +128,8 @@ export function Navbar() {
                 href="/dashboard"
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:text-sm ${
                   pathname.startsWith('/dashboard')
-                    ? 'bg-[#fff4e8] text-[#bc5d00]'
-                    : 'text-[#313133] hover:bg-[#f5f5f6]'
+                    ? 'bg-[#eef2ff] text-[#2638b8]'
+                    : 'text-[#0f172a] hover:bg-[#f1f5f9]'
                 }`}
               >
                 <User className="h-4 w-4" aria-hidden="true" />
@@ -141,7 +141,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="hidden items-center gap-1.5 rounded-md border border-[#dedee1] px-3 py-2 text-xs font-bold text-[#313133] transition hover:border-[#f68b1e] hover:text-[#bc5d00] sm:inline-flex sm:text-sm"
+              className="hidden items-center gap-1.5 rounded-md border border-[#cbd5e1] px-3 py-2 text-xs font-bold text-[#0f172a] transition hover:border-[#2638b8] hover:text-[#2638b8] sm:inline-flex sm:text-sm"
             >
               <User className="h-4 w-4" aria-hidden="true" />
               Sign In
@@ -152,14 +152,14 @@ export function Navbar() {
           <button
             type="button"
             onClick={openCart}
-            className="inline-flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 font-bold text-[#313133] transition hover:bg-[#f5f5f6]"
+            className="inline-flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 font-bold text-[#0f172a] transition hover:bg-[#f1f5f9]"
             aria-label={`Open shopping cart with ${itemCount} items`}
           >
-            <ShoppingBag className="h-5 w-5 text-[#313133]" aria-hidden="true" />
+            <ShoppingBag className="h-5 w-5 text-[#0f172a]" aria-hidden="true" />
             <span className="hidden text-sm sm:inline">Cart</span>
             <span
               aria-live="polite"
-              className="grid h-5 min-w-[20px] place-items-center rounded-full bg-[#f68b1e] px-1.5 text-[11px] font-bold text-white"
+              className="grid h-5 min-w-[20px] place-items-center rounded-full bg-[#00a896] px-1.5 text-[11px] font-bold text-white"
             >
               {itemCount > 99 ? '99+' : itemCount}
             </span>

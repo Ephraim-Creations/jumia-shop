@@ -122,7 +122,7 @@ function wrapEmailLayout(title: string, bodyHtml: string): string {
   return `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; background:#f1f1f2; padding:32px 16px; color:#313133;">
     <div style="max-width:560px; margin:0 auto; background:#ffffff; border-radius:8px; overflow:hidden; border:1px solid #e6e6e8;">
-      <div style="background:#f68b1e; padding:20px 24px; color:#ffffff;">
+      <div style="background:#2638b8; padding:20px 24px; color:#ffffff;">
         <div style="font-size:20px; font-weight:800; letter-spacing:-0.3px;">SokoHub</div>
         <div style="font-size:12px; opacity:0.92; margin-top:2px;">${title}</div>
       </div>

@@ -1,12 +1,16 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  Bike,
   Cpu,
   Home as HomeIcon,
   LayoutGrid,
+  Refrigerator,
   Shirt,
   Smartphone,
   Sparkles,
+  Tv,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { CATEGORIES, Category } from '@/data/products';
 import { getAllProducts } from '@/lib/products-service';
@@ -16,12 +20,19 @@ import { ProductCard } from '@/components/ProductCard';
 
 export const dynamic = 'force-dynamic';
 
-const CATEGORY_ICON_MAP: Record<Category, React.ComponentType<{ className?: string }>> = {
+const CATEGORY_ICON_MAP: Record<
+  Category,
+  React.ComponentType<{ className?: string }>
+> = {
   'All products': LayoutGrid,
-  Electronics: Cpu,
-  Fashion: Shirt,
-  'Home & Living': HomeIcon,
+  'TVs & Audio': Tv,
+  'Appliances & Fridges': Refrigerator,
   'Phones & Tablets': Smartphone,
+  'Electronics & Computing': Cpu,
+  'Sports & Wheels': Bike,
+  'Kitchen & Utensils': UtensilsCrossed,
+  'Home & Living': HomeIcon,
+  'Clothing & Fashion': Shirt,
   'Health & Beauty': Sparkles,
 };
 
@@ -33,21 +44,27 @@ function categoryHref(category: Category): string {
 export default async function HomePage() {
   const allProducts = await getAllProducts();
   const popularProducts = allProducts.slice(0, 10);
+  const sportsAndKitchen = allProducts
+    .filter(
+      (p) =>
+        p.category === 'Sports & Wheels' || p.category === 'Kitchen & Utensils'
+    )
+    .slice(0, 5);
 
   return (
     <main className="mx-auto max-w-[1320px] px-4 pt-4 pb-16 sm:px-6 sm:pt-5">
       {/* Hero section with desktop category sidebar + carousel */}
       <section
         aria-label="Featured offers"
-        className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)]"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]"
       >
         {/* Desktop category sidebar */}
         <nav
           aria-label="Shop by category"
-          className="hidden rounded-[4px] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] lg:block"
+          className="hidden rounded-[8px] border border-[#e2e8f0] bg-white p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03)] lg:block"
         >
-          <h2 className="mb-3 font-display text-sm font-bold text-[#313133]">
-            Shop categories
+          <h2 className="mb-2.5 px-2 font-display text-xs font-extrabold tracking-wider text-[#64748b] uppercase">
+            Departments
           </h2>
           <div className="flex flex-col gap-0.5">
             {CATEGORIES.map((category) => {
@@ -56,10 +73,13 @@ export default async function HomePage() {
                 <Link
                   key={category}
                   href={categoryHref(category)}
-                  className="flex items-center gap-2.5 rounded-[3px] px-2.5 py-2 text-[13px] font-medium text-[#515156] transition hover:bg-[#fff4e8] hover:text-[#bc5d00]"
+                  className="flex items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-[13px] font-medium text-[#334155] transition hover:bg-[#eef2ff] hover:text-[#2638b8]"
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-[#75757a]" aria-hidden="true" />
-                  <span>{category}</span>
+                  <Icon
+                    className="h-4 w-4 shrink-0 text-[#64748b]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{category}</span>
                 </Link>
               );
             })}
@@ -79,39 +99,39 @@ export default async function HomePage() {
           <Link
             key={category}
             href={categoryHref(category)}
-            className="shrink-0 rounded-full border border-[#e5e5e7] bg-white px-3.5 py-2 text-xs font-medium text-[#515156] transition hover:border-[#f68b1e] hover:bg-[#fff4e8] hover:text-[#bc5d00]"
+            className="shrink-0 rounded-full border border-[#cbd5e1] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] transition hover:border-[#2638b8] hover:bg-[#eef2ff] hover:text-[#2638b8]"
           >
             {category}
           </Link>
         ))}
       </nav>
 
-      {/* Flash Sales section */}
+      {/* Flash Deals section */}
       <FlashSales products={allProducts} />
 
       {/* Featured / Popular products grid */}
       <section
         aria-labelledby="popular-heading"
-        className="mt-5 rounded-[4px] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)] sm:p-5"
+        className="mt-5 rounded-[8px] border border-[#e2e8f0] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-5"
       >
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold tracking-[1px] text-[#99999d] uppercase">
-              Thoughtfully picked
+            <p className="text-[10px] font-bold tracking-[1.2px] text-[#008a7b] uppercase">
+              Top Kenyan Picks
             </p>
             <h2
               id="popular-heading"
-              className="mt-0.5 font-display text-lg font-bold text-[#313133] sm:text-xl"
+              className="mt-0.5 font-display text-lg font-extrabold text-[#0f172a] sm:text-xl"
             >
-              Popular right now
+              TVs, Fridges, Phones &amp; Tech
             </h2>
           </div>
 
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#bc5d00] transition hover:text-[#f68b1e] sm:text-sm"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#2638b8] transition hover:underline sm:text-sm"
           >
-            View all {allProducts.length} items
+            Explore all {allProducts.length} products
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -122,6 +142,42 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Sports, Wheels & Kitchen Spotlight */}
+      {sportsAndKitchen.length > 0 && (
+        <section
+          aria-labelledby="spotlight-heading"
+          className="mt-5 rounded-[8px] border border-[#e2e8f0] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)] sm:p-5"
+        >
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-bold tracking-[1.2px] text-[#2638b8] uppercase">
+                Active &amp; Everyday Living
+              </p>
+              <h2
+                id="spotlight-heading"
+                className="mt-0.5 font-display text-lg font-extrabold text-[#0f172a] sm:text-xl"
+              >
+                Bicycles, Inline Skates &amp; Kitchen Essentials
+              </h2>
+            </div>
+
+            <Link
+              href="/shop?category=Sports+%26+Wheels"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#008a7b] transition hover:underline sm:text-sm"
+            >
+              See Sports &amp; Wheels
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 lg:grid-cols-5">
+            {sportsAndKitchen.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

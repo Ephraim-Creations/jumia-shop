@@ -33,7 +33,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
         />
       </head>
-      <body className="flex min-h-dvh flex-col bg-[#f1f1f2] text-[#313133]">
+      <body className="flex min-h-dvh flex-col bg-[#f4f6fb] text-[#0f172a]">
         <CartProvider>
           <Navbar />
           <div className="flex-1">{children}</div>
